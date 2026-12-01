@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoHarmony Quest | Class 8 Science Practice Game</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka for playful headers, Plus Jakarta Sans for crisp readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #ecfdf5 0%, #e0f2fe 45%, #fef3c7 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Animated floating background blobs */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(6deg); }
+    }
+
+    .blob-float {
+      animation: floatSlow 8s ease-in-out infinite;
+    }
+
+    .blob-float-delayed {
+      animation: floatSlow 10s ease-in-out 2s infinite;
+    }
+
+    /* Tactile 3D-style game buttons */
+    .game-btn {
+      transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.15);
+    }
+    .game-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(15, 23, 42, 0.18);
+    }
+    .game-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.15);
+    }
+
+    /* Option cards */
+    .option-card {
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #10b981;
+      box-shadow: 0 6px 0 #6ee7b7;
+      background-color: #f0fdf4;
+    }
+    .option-card:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #6ee7b7;
+    }
+
+    .option-correct {
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+      border-color: #16a34a !important;
+      box-shadow: 0 4px 0 #15803d !important;
+      color: #14532d !important;
+    }
+
+    .option-wrong {
+      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%) !important;
+      border-color: #dc2626 !important;
+      box-shadow: 0 4px 0 #b91c1c !important;
+      color: #7f1d1d !important;
+    }
+
+    /* Smooth card entrance */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Streak flame pulse */
+    @keyframes pulseScale {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .streak-active {
+      animation: pulseScale 1.2s ease-in-out infinite;
+    }
+
+    /* Glass panel */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between relative selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- Decorative Ambient Background Elements -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <div class="blob-float absolute -top-16 -left-16 w-72 h-72 rounded-full bg-emerald-300/30 blur-2xl"></div>
+    <div class="blob-float-delayed absolute top-1/3 -right-20 w-80 h-80 rounded-full bg-sky-300/30 blur-2xl"></div>
+    <div class="blob-float absolute -bottom-20 left-1/4 w-96 h-96 rounded-full bg-amber-200/40 blur-2xl"></div>
+  </div>
+
+  <!-- Top Navigation / HUD Bar -->
+  <header class="relative z-10 w-full max-w-4xl mx-auto px-4 pt-4 sm:pt-6">
+    <div class="glass-card rounded-3xl px-4 py-3 sm:px-6 sm:py-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-2xl shadow-md">
+          🌿
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-800 leading-tight tracking-tight">EcoHarmony Quest</h1>
+          <p class="text-xs sm:text-sm font-medium text-emerald-700">Class 8 Science • How Nature Works in Harmony</p>
+        </div>
+      </div>
+
+      <!-- Live Stats Pills -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" type="button" title="Toggle Sound Effects"
+          class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer flex items-center justify-center">
+          <span id="soundIcon">🔊</span>
+        </button>
+
+        <!-- Streak Badge -->
+        <div id="streakPill" class="px-3 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-900 font-bold text-sm flex items-center gap-1.5 shadow-sm">
+          <span id="streakEmoji">🔥</span>
+          <span id="streakCount">0</span>
+        </div>
+
+        <!-- Score Badge -->
+        <div class="px-3.5 py-1.5 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold text-sm flex items-center gap-1.5 shadow-sm">
+          <span>⭐</span>
+          <span id="scoreCount">0</span> <span class="hidden sm:inline font-medium text-emerald-700">XP</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Game Viewport -->
+  <main class="relative z-10 flex-1 w-full max-w-4xl mx-auto px-4 py-6 flex flex-col justify-center">
+
+    <!-- SCREEN 1: START / LOBBY SCREEN -->
+    <section id="startScreen" class="glass-card rounded-3xl p-6 sm:p-10 shadow-xl text-center animate-pop">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-100 text-teal-800 text-xs sm:text-sm font-bold mb-4 border border-teal-200">
+        <span>📚 100% CBSE / CK-12 Chapter 12 Syllabus</span>
+      </div>
+
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-3">
+        Master How Nature Works in Harmony!
+      </h2>
+      <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base mb-6 leading-relaxed">
+        Every round dynamically draws <strong>10 fresh questions</strong> from our syllabus bank covering habitats, biotic–abiotic interactions, food chains & webs, ecological cascades, symbiosis, and conservation.
+      </p>
+
+      <!-- Topic Pills Preview -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 max-w-2xl mx-auto mb-8 text-left">
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-2.5">
+          <span class="text-xl">🏞️</span>
+          <span class="text-xs sm:text-sm font-semibold text-emerald-900">Habitats & Ecosystems</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-2.5">
+          <span class="text-xl">🪱</span>
+          <span class="text-xs sm:text-sm font-semibold text-sky-900">Biotic & Abiotic Links</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-2.5">
+          <span class="text-xl">🕸️</span>
+          <span class="text-xs sm:text-sm font-semibold text-amber-900">Food Chains & Webs</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200 flex items-center gap-2.5">
+          <span class="text-xl">🐝</span>
+          <span class="text-xs sm:text-sm font-semibold text-purple-900">Symbiotic Ties</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-2.5">
+          <span class="text-xl">🐟</span>
+          <span class="text-xs sm:text-sm font-semibold text-rose-900">Chains of Change</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-teal-50 border border-teal-200 flex items-center gap-2.5">
+          <span class="text-xl">🌱</span>
+          <span class="text-xs sm:text-sm font-semibold text-teal-900">Sundarbans & Farming</span>
+        </div>
+      </div>
+
+      <!-- Question Bank Info -->
+      <div class="mb-6 text-xs sm:text-sm text-slate-500 font-medium">
+        🎲 Question Pool: <span id="poolSizeLabel" class="font-bold text-slate-700">32</span> syllabus-verified questions • Randomized each session
+      </div>
+
+      <!-- Start Action Button -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="startGameBtn" type="button"
+          class="game-btn w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-display font-bold text-lg sm:text-xl tracking-wide cursor-pointer flex items-center justify-center gap-2">
+          <span>Start New Round</span>
+          <span>🚀</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE GAMEPLAY SCREEN -->
+    <section id="gameScreen" class="hidden glass-card rounded-3xl p-5 sm:p-8 shadow-xl animate-pop">
+      <!-- Progress Header -->
+      <div class="flex items-center justify-between gap-4 mb-3">
+        <span id="topicBadge" class="px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-800 font-bold text-xs sm:text-sm border border-indigo-200">
+          Topic
+        </span>
+        <span class="text-sm font-bold text-slate-600">
+          Question <span id="qCurrent" class="text-emerald-600">1</span> of <span id="qTotal">10</span>
+        </span>
+      </div>
+
+      <!-- Visual Progress Bar -->
+      <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-6 p-0.5">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 via-teal-500 to-sky-500 rounded-full transition-all duration-500" style="width: 10%;"></div>
+      </div>
+
+      <!-- Question Prompt Card -->
+      <div class="bg-white/90 rounded-2xl p-5 sm:p-6 border-2 border-slate-100 shadow-sm mb-6">
+        <div class="flex items-start gap-3">
+          <div id="questionEmoji" class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl shrink-0">
+            🌍
+          </div>
+          <h2 id="questionText" class="text-lg sm:text-xl font-bold text-slate-800 leading-snug">
+            Loading question...
+          </h2>
+        </div>
+      </div>
+
+      <!-- Multiple Choice Options Container -->
+      <div id="optionsContainer" class="grid grid-cols-1 gap-3 sm:gap-3.5 mb-6">
+        <!-- Options injected dynamically -->
+      </div>
+
+      <!-- Instant Feedback Banner (Hidden until answered) -->
+      <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 mb-5 border-2 animate-pop">
+        <div class="flex items-start gap-3">
+          <span id="feedbackIcon" class="text-2xl shrink-0">💡</span>
+          <div>
+            <h3 id="feedbackTitle" class="font-bold text-base sm:text-lg mb-1">Explanation</h3>
+            <p id="feedbackText" class="text-sm leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div class="flex items-center justify-between gap-3 pt-2">
+        <button id="quitBtn" type="button"
+          class="px-4 py-2.5 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 font-semibold text-sm transition cursor-pointer">
+          ← Change Round
+        </button>
+
+        <button id="nextBtn" type="button"
+          class="hidden game-btn px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-display font-bold text-base sm:text-lg cursor-pointer flex items-center gap-2">
+          <span id="nextBtnLabel">Next Question</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: SUMMARY & MASTERY REPORT SCREEN -->
+    <section id="resultScreen" class="hidden glass-card rounded-3xl p-6 sm:p-10 shadow-xl text-center animate-pop">
+      <div id="resultTrophy" class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-5xl shadow-lg">
+        🏆
+      </div>
+
+      <h2 id="resultHeading" class="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">
+        Ecosystem Guardian!
+      </h2>
+      <p id="resultSubheading" class="text-slate-600 text-sm sm:text-base mb-6">
+        You completed the round! Here is your ecological mastery breakdown:
+      </p>
+
+      <!-- Score Metrics Grid -->
+      <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-6">
+        <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+          <div class="text-xs font-bold text-emerald-700 uppercase">Accuracy</div>
+          <div id="finalAccuracy" class="text-2xl sm:text-3xl font-display font-bold text-emerald-900 mt-1">8/10</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200">
+          <div class="text-xs font-bold text-amber-700 uppercase">Total XP</div>
+          <div id="finalXP" class="text-2xl sm:text-3xl font-display font-bold text-amber-900 mt-1">950</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200">
+          <div class="text-xs font-bold text-rose-700 uppercase">Best Streak</div>
+          <div id="finalBestStreak" class="text-2xl sm:text-3xl font-display font-bold text-rose-900 mt-1">5🔥</div>
+        </div>
+      </div>
+
+      <!-- Review Missed / Answered Questions -->
+      <div class="text-left max-w-2xl mx-auto mb-8">
+        <h3 class="font-bold text-slate-700 text-sm uppercase tracking-wider mb-3">Round Recap</h3>
+        <div id="reviewList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+          <!-- Review items injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Play Again with Brand New Questions -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="playAgainBtn" type="button"
+          class="game-btn w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-display font-bold text-lg cursor-pointer flex items-center justify-center gap-2">
+          <span>Play Again (New Questions)</span>
+          <span>🔄</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="relative z-10 text-center py-4 px-4 text-xs text-slate-500 font-medium">
+    Aligned strictly with CBSE / NCERT & CK-12 Class 8 Science • Chapter: How Nature Works in Harmony
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * SYLLABUS-STRICT QUESTION BANK: CLASS 8 SCIENCE - HOW NATURE WORKS IN HARMONY
+     * Covers CK-12 Sections 12.1 to 12.6 & NCERT Curiosity Textbook Topics
+     * ============================================================================
+     */
+    const QUESTION_BANK = [
+      // --- 12.1 ORGANISMS AND THEIR HABITATS ---
+      {
+        topic: "12.1 Habitats & Ecosystems",
+        emoji: "🏞️",
+        question: "What is the key difference between a 'habitat' and an 'ecosystem'?",
+        options: [
+          "A habitat is the natural home where an organism lives, while an ecosystem includes all living organisms interacting with each other and non-living surroundings",
+          "A habitat only includes aquatic animals, while an ecosystem only includes land plants",
+          "A habitat has abiotic factors only, while an ecosystem has biotic factors only",
+          "There is no difference; both terms mean the exact same thing in ecology"
+        ],
+        answer: 0,
+        explanation: "A habitat is an organism's natural address or dwelling place, whereas an ecosystem is the entire functional system of biotic (living) and abiotic (non-living) interactions."
+      },
+      {
+        topic: "12.1 Habitats & Ecosystems",
+        emoji: "🐪",
+        question: "Which of the following pairs correctly groups two terrestrial habitats?",
+        options: [
+          "Grasslands and deserts",
+          "Ponds and tropical rainforests",
+          "Oceans and freshwater lakes",
+          "Coral reefs and mountain forests"
+        ],
+        answer: 0,
+        explanation: "Terrestrial habitats are land-based environments such as forests, deserts, mountains, and grasslands. Ponds, lakes, and oceans are aquatic habitats."
+      },
+      {
+        topic: "12.1 Habitats & Ecosystems",
+        emoji: "🐸",
+        question: "All the Indian bullfrogs living together in a single village pond at a given time form a:",
+        options: [
+          "Population",
+          "Community",
+          "Biome",
+          "Food web"
+        ],
+        answer: 0,
+        explanation: "A group of individuals belonging to the same species living in a specific area at the same time is called a population."
+      },
+      {
+        topic: "12.1 Habitats & Ecosystems",
+        emoji: "🪷",
+        question: "In a lake, the frogs, fish, water lilies, insects, and microorganisms living and interacting together make up a:",
+        options: [
+          "Biotic community",
+          "Single population",
+          "Purely abiotic system",
+          "Trophic level"
+        ],
+        answer: 0,
+        explanation: "Different populations of various species living and interacting in the same area constitute a biological community."
+      },
+      {
+        topic: "12.1 Habitats & Ecosystems",
+        emoji: "🌾",
+        question: "Why is a cultivated crop field (farmland) considered a human-made (artificial) ecosystem?",
+        options: [
+          "Humans actively manage its biotic components (crops, pests) and abiotic inputs (irrigation, fertilizers) alongside natural interactions",
+          "It contains zero microorganisms or insects",
+          "It does not require sunlight or soil to function",
+          "Only abiotic components exist inside a farm"
+        ],
+        answer: 0,
+        explanation: "Farms, gardens, and aquariums are human-made ecosystems where living organisms still interact with air, water, soil, and sunlight under human management."
+      },
+
+      // --- 12.2 - 12.3 ECOSYSTEM COMPONENTS & INTERACTIONS ---
+      {
+        topic: "12.2–12.3 Ecosystem Interactions",
+        emoji: "🪱",
+        question: "Earthworms burrow through damp soil, loosening it and allowing air and water to reach plant roots. This is an example of:",
+        options: [
+          "Biotic–abiotic interaction",
+          "Abiotic–abiotic interaction",
+          "Parasitism between worms and roots",
+          "Competition for sunlight"
+        ],
+        answer: 0,
+        explanation: "Earthworms (biotic/living) directly modify soil aeration and moisture (abiotic/non-living), representing a vital biotic–abiotic interaction."
+      },
+      {
+        topic: "12.2–12.3 Ecosystem Interactions",
+        emoji: "☀️",
+        question: "Which group lists ONLY abiotic components of a forest ecosystem?",
+        options: [
+          "Sunlight, temperature, soil minerals, and rainfall",
+          "Soil, fallen dry leaves, earthworms, and air",
+          "Water, fungi, rocks, and wind",
+          "Oxygen, ferns, pebbles, and humidity"
+        ],
+        answer: 0,
+        explanation: "Abiotic components are the non-living physical and chemical factors: sunlight, temperature, air, water, and soil minerals. Worms, fungi, and ferns are biotic."
+      },
+      {
+        topic: "12.2–12.3 Ecosystem Interactions",
+        emoji: "💨",
+        question: "Strong winds blowing across a lake create waves that mix atmospheric oxygen into the water. Which type of interaction is this?",
+        options: [
+          "Abiotic–abiotic interaction",
+          "Biotic–biotic interaction",
+          "Decomposer–producer interaction",
+          "Predator–prey interaction"
+        ],
+        answer: 0,
+        explanation: "Wind (air movement) and lake water are both non-living physical factors, making this an abiotic–abiotic interaction that helps aquatic life breathe."
+      },
+      {
+        topic: "12.2–12.3 Ecosystem Interactions",
+        emoji: "🌱",
+        question: "Green plants absorb carbon dioxide, water, and sunlight to make food and release oxygen. How does this illustrate ecosystem harmony?",
+        options: [
+          "Plants depend on abiotic factors to survive while simultaneously replenishing oxygen for biotic consumers",
+          "Plants destroy all abiotic components in the soil",
+          "Plants only interact with other plants and never with animals",
+          "Plants consume oxygen and release carbon dioxide during photosynthesis"
+        ],
+        answer: 0,
+        explanation: "Photosynthesis bridges the non-living environment (sunlight, water, CO₂) and living organisms by producing food and oxygen."
+      },
+      {
+        topic: "12.2–12.3 Ecosystem Interactions",
+        emoji: "🌡️",
+        question: "During peak summer, when pond water warms up and partially evaporates, frogs burrow into cool damp mud. What does this behavior show?",
+        options: [
+          "Living organisms respond and adapt to changes in abiotic conditions",
+          "Frogs are decomposers that break down mud",
+          "Abiotic factors have no effect on amphibians",
+          "Frogs turn into herbivores in summer"
+        ],
+        answer: 0,
+        explanation: "Temperature and moisture are abiotic factors that directly govern the behavior, survival, and distribution of organisms."
+      },
+
+      // --- 12.4 PRODUCERS, CONSUMERS, AND DECOMPOSERS ---
+      {
+        topic: "12.4 Producers, Consumers & Decomposers",
+        emoji: "🍄",
+        question: "What vital role do decomposers (saprotrophs) like fungi and soil bacteria play in nature?",
+        options: [
+          "They break down dead plants and animals, returning essential nutrients back into the soil for producers",
+          "They capture solar energy to produce glucose through photosynthesis",
+          "They hunt and control the population of top carnivores",
+          "They prevent rainwater from entering the soil"
+        ],
+        answer: 0,
+        explanation: "Decomposers act as nature's recyclers. Without them, dead organic waste would pile up and soil nutrients would quickly become depleted."
+      },
+      {
+        topic: "12.4 Producers, Consumers & Decomposers",
+        emoji: "🌿",
+        question: "Why are green plants and aquatic algae called 'autotrophs' or 'producers'?",
+        options: [
+          "They synthesize their own organic food from simple inorganic substances using sunlight",
+          "They produce energy by eating decaying leaves",
+          "They depend on herbivores to supply them with glucose",
+          "They only grow in human-made farms"
+        ],
+        answer: 0,
+        explanation: "Autotrophs ('self-feeders') convert light energy into chemical energy (food), forming the foundation of every food chain."
+      },
+      {
+        topic: "12.4 Producers, Consumers & Decomposers",
+        emoji: "🐻",
+        question: "A bear eats berries, roots, insects, and fish. Based on its diet, how is it classified?",
+        options: [
+          "Omnivore (heterotroph)",
+          "Autotroph (producer)",
+          "Saprotroph (decomposer)",
+          "Strict herbivore"
+        ],
+        answer: 0,
+        explanation: "Heterotrophs that consume both plant matter and other animals are classified as omnivores."
+      },
+      {
+        topic: "12.4 Producers, Consumers & Decomposers",
+        emoji: "♻️",
+        question: "If all bacteria and fungi were removed from a forest, what would happen to the trees over time?",
+        options: [
+          "Trees would eventually suffer from nutrient deficiency because dead leaves and wood would not decompose into fertile humus",
+          "Trees would grow twice as fast because there are no fungi",
+          "Trees would start eating insects for minerals",
+          "Nothing would change because trees make their own soil minerals"
+        ],
+        answer: 0,
+        explanation: "Decomposers recycle nitrogen, phosphorus, and minerals from dead matter back into the soil so plant roots can absorb them."
+      },
+      {
+        topic: "12.4 Producers, Consumers & Decomposers",
+        emoji: "🦓",
+        question: "In a grassland, zebras feed directly on grass. Which ecological role do zebras occupy?",
+        options: [
+          "Primary consumers (herbivores)",
+          "Producers",
+          "Secondary carnivores",
+          "Decomposers"
+        ],
+        answer: 0,
+        explanation: "Organisms that feed directly on producers (plants) are primary consumers, also known as herbivores."
+      },
+
+      // --- 12.5 FOOD CHAINS & FOOD WEBS ---
+      {
+        topic: "12.5 Food Chains & Food Webs",
+        emoji: "🕸️",
+        question: "Why is a 'food web' a more realistic and stable model of an ecosystem than a single 'food chain'?",
+        options: [
+          "Most organisms eat more than one type of food, giving consumers alternative pathways if one species declines",
+          "A food web has no producers at the base",
+          "Energy flows backward from carnivores to plants in a food web",
+          "A food chain only happens underwater while a food web only happens on land"
+        ],
+        answer: 0,
+        explanation: "Interconnected food chains form a food web. If a disease reduces one prey species, predators can switch to alternative food sources, keeping the ecosystem stable."
+      },
+      {
+        topic: "12.5 Food Chains & Food Webs",
+        emoji: "🦅",
+        question: "Why are top carnivores (tertiary consumers like eagles or tigers) far fewer in number than green plants in an ecosystem?",
+        options: [
+          "Energy is used and lost as heat at each trophic level, leaving much less energy available at the top",
+          "Top carnivores reproduce every day",
+          "Plants actively poison top carnivores",
+          "Sunlight directly harms top predators"
+        ],
+        answer: 0,
+        explanation: "As energy transfers from one trophic level to the next, roughly 90% is used for life processes or lost as heat, limiting how many top predators an ecosystem can support."
+      },
+      {
+        topic: "12.5 Food Chains & Food Webs",
+        emoji: "🐍",
+        question: "Consider the food chain: Grass → Grasshopper → Frog → Snake → Eagle. Which organism is the secondary consumer?",
+        options: [
+          "Frog",
+          "Grasshopper",
+          "Snake",
+          "Grass"
+        ],
+        answer: 0,
+        explanation: "Grass is the producer, grasshopper is the primary consumer (1st), and the frog that eats the grasshopper is the secondary consumer (2nd)."
+      },
+      {
+        topic: "12.5 Food Chains & Food Webs",
+        emoji: "⚡",
+        question: "How does energy flow through an ecosystem's trophic levels?",
+        options: [
+          "Unidirectionally—from the Sun to producers, then to primary, secondary, and tertiary consumers",
+          "In a closed circle from eagles back to the Sun",
+          "Equally at 100% efficiency from plants to carnivores",
+          "From decomposers directly into sunlight"
+        ],
+        answer: 0,
+        explanation: "Unlike nutrients (which are recycled by decomposers), energy flows in one direction from sunlight through producers to consumers."
+      },
+      {
+        topic: "12.5 Food Chains & Food Webs",
+        emoji: "🐛",
+        question: "In a garden food chain (Rose Bush → Aphids → Ladybugs → Sparrows), if a gardener sprays a chemical that kills all ladybugs, what happens first?",
+        options: [
+          "The aphid population explodes and damages the rose bushes",
+          "The rose bushes immediately double in size",
+          "Sparrows become producers",
+          "Aphids disappear completely"
+        ],
+        answer: 0,
+        explanation: "Without ladybugs (their natural predators), aphids multiply rapidly and overfeed on the rose bushes."
+      },
+
+      // --- 12.6 BALANCE IN NATURE: CHAINS OF CHANGE ---
+      {
+        topic: "12.6 Balance in Nature",
+        emoji: "🐟",
+        question: "In the Class 8 pond case study, ponds WITH fish had more flowering plants nearby than fishless ponds. Why?",
+        options: [
+          "Fish eat dragonfly larvae → fewer adult dragonflies → more bees & butterflies survive → increased flower pollination",
+          "Fish jump onto land and plant seeds",
+          "Fish eat bees and butterflies directly",
+          "Dragonfly larvae pollinate terrestrial flowers"
+        ],
+        answer: 0,
+        explanation: "This classic ecological chain of change shows how fish reduce dragonfly populations (which prey on pollinators), indirectly boosting bee/butterfly pollination!"
+      },
+      {
+        topic: "12.6 Balance in Nature",
+        emoji: "🐸",
+        question: "Historically, heavy export of Indian bullfrogs for food led to a sharp rise in crop pests and mosquito-borne diseases. Why?",
+        options: [
+          "Frogs are key insectivores; removing them broke natural pest control and forced farmers to use more chemical pesticides",
+          "Frogs were the main pollinators of rice crops",
+          "Frogs prevented mosquitoes from laying eggs by drinking all the pond water",
+          "Mosquitoes eat frogs when frog populations are high"
+        ],
+        answer: 0,
+        explanation: "Frogs consume huge numbers of insects and mosquitoes. When frog populations dropped, insect pests surged—leading India to ban frog exports to restore balance."
+      },
+      {
+        topic: "12.6 Balance in Nature",
+        emoji: "🐺",
+        question: "When top predators (like wolves or tigers) are removed from a forest ecosystem, what cascading effect often occurs?",
+        options: [
+          "Herbivore populations grow unchecked and overgraze young plants, causing soil erosion and habitat loss",
+          "Herbivores stop eating plants altogether",
+          "Forests become denser and richer in biodiversity",
+          "Decomposers immediately vanish"
+        ],
+        answer: 0,
+        explanation: "Top predators keep herbivore numbers in check. Without them, overgrazing strips vegetation and harms birds, insects, and soil stability."
+      },
+
+      // --- 12.6 BALANCE IN NATURE: BIOTIC INTERACTIONS (SYMBIOSIS & COMPETITION) ---
+      {
+        topic: "12.6 Biotic Relationships",
+        emoji: "🌺",
+        question: "An orchid grows high on the branch of a rainforest tree to get sunlight, absorbing moisture from the air without harming or feeding on the tree. This is:",
+        options: [
+          "Commensalism",
+          "Parasitism",
+          "Mutualism",
+          "Predation"
+        ],
+        answer: 0,
+        explanation: "In commensalism (+ / 0), one species (the orchid) benefits from support and sunlight while the host tree is neither helped nor harmed."
+      },
+      {
+        topic: "12.6 Biotic Relationships",
+        emoji: "🐝",
+        question: "A honeybee gathers sweet nectar from a mustard flower while transferring pollen grains that help the plant reproduce. Which relationship is this?",
+        options: [
+          "Mutualism",
+          "Parasitism",
+          "Commensalism",
+          "Competition"
+        ],
+        answer: 0,
+        explanation: "In mutualism (+ / +), both species benefit: the bee gets nutritious nectar and the flower achieves pollination."
+      },
+      {
+        topic: "12.6 Biotic Relationships",
+        emoji: "🐕",
+        question: "Ticks attach to a dog's skin and feed on its blood, weakening the dog and potentially transmitting disease. This relationship is:",
+        options: [
+          "Parasitism",
+          "Mutualism",
+          "Commensalism",
+          "Saprotrophism"
+        ],
+        answer: 0,
+        explanation: "In parasitism (+ / –), the parasite (tick) benefits by deriving nourishment at the expense of the host (dog), which is harmed."
+      },
+      {
+        topic: "12.6 Biotic Relationships",
+        emoji: "🌿",
+        question: "Dodder (Cuscuta / Amarbel) is a yellowish leafless vine that wraps around a host plant and draws water and nutrients directly from it. Dodder is a:",
+        options: [
+          "Parasite",
+          "Producer",
+          "Mutualistic partner",
+          "Decomposer"
+        ],
+        answer: 0,
+        explanation: "Cuscuta (Amarbel) lacks chlorophyll and relies entirely on its host plant for nutrients, harming the host—a classic example of plant parasitism."
+      },
+      {
+        topic: "12.6 Biotic Relationships",
+        emoji: "🌳",
+        question: "In a dense forest, saplings growing close together stretch upward rapidly as they struggle for limited sunlight and soil water. This interaction is called:",
+        options: [
+          "Competition",
+          "Mutualism",
+          "Commensalism",
+          "Decomposition"
+        ],
+        answer: 0,
+        explanation: "Competition (– / –) occurs when organisms vie for the same limited resources such as light, water, nutrients, or territory."
+      },
+      {
+        topic: "12.6 Biotic Relationships",
+        emoji: "🦠",
+        question: "Rhizobium bacteria live inside root nodules of leguminous plants (like peas), fixing atmospheric nitrogen for the plant while receiving shelter and sugars. This is:",
+        options: [
+          "Mutualism",
+          "Parasitism",
+          "Commensalism",
+          "Predation"
+        ],
+        answer: 0,
+        explanation: "Both Rhizobium bacteria and the leguminous plant benefit mutually from this close association."
+      },
+
+      // --- 12.6 ECOSYSTEM SERVICES, SUNDARBANS & SUSTAINABLE PRACTICES ---
+      {
+        topic: "12.6 Conservation & Services",
+        emoji: "🌊",
+        question: "How do coastal mangrove forests like the Sundarbans benefit human communities?",
+        options: [
+          "They absorb cyclone storm surges, prevent coastal erosion, purify water, and serve as fish nurseries",
+          "They turn saltwater into crude oil",
+          "They block all rainfall from reaching inland farms",
+          "They eliminate all aquatic biodiversity"
+        ],
+        answer: 0,
+        explanation: "Mangroves provide invaluable 'ecosystem services'—protecting coastlines from cyclones/tsunamis, storing carbon, and supporting fisheries."
+      },
+      {
+        topic: "12.6 Conservation & Services",
+        emoji: "🚜",
+        question: "Why can excessive use of synthetic chemical fertilizers and pesticides disrupt agricultural ecosystems?",
+        options: [
+          "They kill beneficial soil microbes, earthworms, and pollinators, degrading long-term soil fertility and polluting water",
+          "They permanently increase earthworm populations",
+          "They turn non-living rocks into decomposers",
+          "They eliminate the need for sunlight in farming"
+        ],
+        answer: 0,
+        explanation: "Overusing chemicals harms friendly soil organisms and bees, breaking natural nutrient cycles and ecological balance."
+      },
+      {
+        topic: "12.6 Conservation & Services",
+        emoji: "📜",
+        question: "Traditional Indian agricultural wisdom such as 'Vrikshayurveda' and sustainable organic farming emphasize:",
+        options: [
+          "Nurturing soil health with organic compost, crop diversity, and natural pest predators to work in harmony with nature",
+          "Clearing all surrounding forests and wetlands",
+          "Using heavy synthetic pesticides on every crop",
+          "Growing only a single crop species forever without soil rest"
+        ],
+        answer: 0,
+        explanation: "Sustainable practices and Vrikshayurveda promote organic soil enrichment, biodiversity, and working alongside natural ecological cycles."
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * WEB AUDIO SYNTHESIZER (Zero external audio URLs; pure crisp sound effects)
+     * ============================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, delay = 0, volume = 0.12) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+
+          gain.gain.setValueAtTime(volume, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {
+          // Safely ignore audio restrictions if blocked
+        }
+      }
+
+      click() {
+        this.playTone(520, 'sine', 0.08, 0, 0.08);
+      }
+
+      correct() {
+        this.playTone(523.25, 'triangle', 0.14, 0, 0.14);     // C5
+        this.playTone(659.25, 'triangle', 0.14, 0.09, 0.14);  // E5
+        this.playTone(783.99, 'triangle', 0.24, 0.18, 0.16);  // G5
+      }
+
+      wrong() {
+        this.playTone(260, 'sawtooth', 0.16, 0, 0.09);
+        this.playTone(210, 'sawtooth', 0.24, 0.12, 0.09);
+      }
+
+      fanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', 0.22, idx * 0.11, 0.15);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /**
+     * ============================================================================
+     * GAME STATE & RANDOMIZATION ENGINE
+     * ============================================================================
+     */
+    const QUESTIONS_PER_ROUND = 10;
+
+    const state = {
+      roundQuestions: [],
+      currentIndex: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      correctCount: 0,
+      answered: false,
+      history: [],
+      recentIndices: [] // Tracks last seen question indices so consecutive rounds never repeat immediately
+    };
+
+    // DOM Elements
+    const startScreen = document.getElementById('startScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const resultScreen = document.getElementById('resultScreen');
+
+    const poolSizeLabel = document.getElementById('poolSizeLabel');
+    const scoreCount = document.getElementById('scoreCount');
+    const streakCount = document.getElementById('streakCount');
+    const streakPill = document.getElementById('streakPill');
+
+    const topicBadge = document.getElementById('topicBadge');
+    const qCurrent = document.getElementById('qCurrent');
+    const qTotal = document.getElementById('qTotal');
+    const progressBar = document.getElementById('progressBar');
+    const questionEmoji = document.getElementById('questionEmoji');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+
+    const feedbackBox = document.getElementById('feedbackBox');
+    const feedbackIcon = document.getElementById('feedbackIcon');
+    const feedbackTitle = document.getElementById('feedbackTitle');
+    const feedbackText = document.getElementById('feedbackText');
+    const nextBtn = document.getElementById('nextBtn');
+    const nextBtnLabel = document.getElementById('nextBtnLabel');
+
+    // Initialize pool size label
+    poolSizeLabel.textContent = QUESTION_BANK.length;
+
+    /**
+     * Fisher-Yates unbiased shuffle algorithm
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Picks 10 fresh questions prioritizing unseen questions from previous rounds
+     * and shuffles the answer choices for every single question!
+     */
+    function buildFreshRound() {
+      const allIndices = QUESTION_BANK.map((_, idx) => idx);
+      let freshPool = allIndices.filter(idx => !state.recentIndices.includes(idx));
+
+      // If fewer than 10 unseen remain, top up from shuffled seen pool
+      let chosenIndices = [];
+      if (freshPool.length >= QUESTIONS_PER_ROUND) {
+        chosenIndices = shuffleArray(freshPool).slice(0, QUESTIONS_PER_ROUND);
+      } else {
+        const remainderNeeded = QUESTIONS_PER_ROUND - freshPool.length;
+        const recycledPool = shuffleArray(state.recentIndices).slice(0, remainderNeeded);
+        chosenIndices = shuffleArray([...freshPool, ...recycledPool]);
+      }
+
+      // Update recent memory (keep last 20 questions tracked)
+      state.recentIndices = [...state.recentIndices, ...chosenIndices].slice(-20);
+
+      // Map indices into question objects with shuffled answer options
+      return chosenIndices.map(idx => {
+        const raw = QUESTION_BANK[idx];
+        const indexedOptions = raw.options.map((text, optIdx) => ({
+          text,
+          isCorrect: optIdx === raw.answer
+        }));
+        const shuffledOptions = shuffleArray(indexedOptions);
+
+        return {
+          topic: raw.topic,
+          emoji: raw.emoji,
+          question: raw.question,
+          options: shuffledOptions,
+          explanation: raw.explanation
+        };
+      });
+    }
+
+    function updateHUD() {
+      scoreCount.textContent = state.score;
+      streakCount.textContent = state.streak;
+      if (state.streak >= 3) {
+        streakPill.classList.add('streak-active', 'bg-amber-200', 'border-amber-400');
+      } else {
+        streakPill.classList.remove('streak-active', 'bg-amber-200', 'border-amber-400');
+      }
+    }
+
+    function startNewGame() {
+      sfx.click();
+      state.roundQuestions = buildFreshRound();
+      state.currentIndex = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.correctCount = 0;
+      state.answered = false;
+      state.history = [];
+
+      updateHUD();
+      qTotal.textContent = QUESTIONS_PER_ROUND;
+
+      startScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      state.answered = false;
+      const q = state.roundQuestions[state.currentIndex];
+
+      // Update progress
+      const stepNum = state.currentIndex + 1;
+      qCurrent.textContent = stepNum;
+      progressBar.style.width = `${(stepNum / QUESTIONS_PER_ROUND) * 100}%`;
+
+      // Update badge & prompt
+      topicBadge.textContent = q.topic;
+      questionEmoji.textContent = q.emoji;
+      questionText.textContent = q.question;
+
+      // Reset feedback & next button
+      feedbackBox.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+
+      // Render option buttons
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-card w-full text-left p-4 sm:p-4.5 rounded-2xl bg-white border-2 border-slate-200 flex items-center gap-3.5 cursor-pointer group';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-emerald-200 group-hover:text-emerald-900 text-slate-600 font-display font-bold text-sm flex items-center justify-center shrink-0 transition-colors">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-base font-medium text-slate-700 leading-snug">${opt.text}</span>
+        `;
+
+        btn.addEventListener('click', () => handleAnswerSelect(idx, btn));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswerSelect(selectedIndex, selectedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = state.roundQuestions[state.currentIndex];
+      const chosenOption = q.options[selectedIndex];
+      const isCorrect = chosenOption.isCorrect;
+
+      const allButtons = optionsContainer.querySelectorAll('button');
+      allButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer');
+        if (q.options[idx].isCorrect) {
+          btn.classList.add('option-correct');
+          btn.querySelector('span:first-child').classList.add('!bg-emerald-600', '!text-white');
+        }
+      });
+
+      if (isCorrect) {
+        sfx.correct();
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        state.correctCount += 1;
+
+        // Base 100 XP + 20 XP streak bonus per consecutive hit
+        const earned = 100 + Math.min((state.streak - 1) * 20, 100);
+        state.score += earned;
+
+        feedbackBox.className = 'rounded-2xl p-4 sm:p-5 mb-5 border-2 bg-emerald-50 border-emerald-300 text-emerald-950 animate-pop';
+        feedbackIcon.textContent = '🌟';
+        feedbackTitle.textContent = `Spot On! (+${earned} XP)`;
+        feedbackText.textContent = q.explanation;
+      } else {
+        sfx.wrong();
+        state.streak = 0;
+        selectedBtn.classList.add('option-wrong');
+        selectedBtn.querySelector('span:first-child').classList.add('!bg-rose-600', '!text-white');
+
+        feedbackBox.className = 'rounded-2xl p-4 sm:p-5 mb-5 border-2 bg-rose-50 border-rose-300 text-rose-950 animate-pop';
+        feedbackIcon.textContent = '🔍';
+        feedbackTitle.textContent = 'Not Quite — Check the Key Concept:';
+        feedbackText.textContent = q.explanation;
+      }
+
+      const correctOpt = q.options.find(o => o.isCorrect);
+      state.history.push({
+        question: q.question,
+        topic: q.topic,
+        isCorrect,
+        userAnswer: chosenOption.text,
+        correctAnswer: correctOpt ? correctOpt.text : ''
+      });
+
+      updateHUD();
+
+      // Show next button
+      nextBtnLabel.textContent = (state.currentIndex === QUESTIONS_PER_ROUND - 1)
+        ? 'See Final Score'
+        : 'Next Question';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function showResults() {
+      sfx.fanfare();
+      gameScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      document.getElementById('finalAccuracy').textContent = `${state.correctCount}/${QUESTIONS_PER_ROUND}`;
+      document.getElementById('finalXP').textContent = state.score;
+      document.getElementById('finalBestStreak').textContent = `${state.bestStreak}🔥`;
+
+      const trophy = document.getElementById('resultTrophy');
+      const heading = document.getElementById('resultHeading');
+      const subheading = document.getElementById('resultSubheading');
+
+      if (state.correctCount >= 9) {
+        trophy.textContent = '👑';
+        heading.textContent = 'Master Ecologist!';
+        subheading.textContent = 'Outstanding! You have complete command over how nature stays in harmony.';
+      } else if (state.correctCount >= 7) {
+        trophy.textContent = '🏆';
+        heading.textContent = 'Ecosystem Guardian!';
+        subheading.textContent = 'Great job! Play another round to challenge yourself with a fresh set of questions.';
+      } else if (state.correctCount >= 5) {
+        trophy.textContent = '🌿';
+        heading.textContent = 'Nature Explorer!';
+        subheading.textContent = 'Solid effort! Review the recap below and try a fresh round to boost your score.';
+      } else {
+        trophy.textContent = '🌱';
+        heading.textContent = 'Budding Naturalist!';
+        subheading.textContent = 'Every ecosystem grows step by step—check the explanations below and play again!';
+      }
+
+      // Render recap cards
+      const reviewList = document.getElementById('reviewList');
+      reviewList.innerHTML = '';
+
+      state.history.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-2xl border text-xs sm:text-sm ${
+          item.isCorrect
+            ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950'
+            : 'bg-rose-50/80 border-rose-200 text-rose-950'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <span class="font-bold shrink-0">${item.isCorrect ? '✅' : '❌'} Q${idx + 1}.</span>
+            <div class="space-y-1">
+              <p class="font-semibold leading-snug">${item.question}</p>
+              ${!item.isCorrect ? `<p class="text-rose-700">Your choice: <span class="line-through">${item.userAnswer}</span></p>` : ''}
+              <p class="text-emerald-800 font-medium">Correct: ${item.correctAnswer}</p>
+            </div>
+          </div>
+        `;
+        reviewList.appendChild(card);
+      });
+    }
+
+    // Event Listeners
+    document.getElementById('startGameBtn').addEventListener('click', startNewGame);
+    document.getElementById('playAgainBtn').addEventListener('click', startNewGame);
+
+    document.getElementById('quitBtn').addEventListener('click', () => {
+      sfx.click();
+      gameScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    });
+
+    nextBtn.addEventListener('click', () => {
+      sfx.click();
+      if (state.currentIndex < QUESTIONS_PER_ROUND - 1) {
+        state.currentIndex += 1;
+        renderCurrentQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('soundIcon').textContent = sfx.enabled ? '🔊' : '🔇';
+      if (sfx.enabled) sfx.click();
+    });
+  </script>
+</body>
+</html>
